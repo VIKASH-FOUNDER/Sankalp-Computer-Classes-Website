@@ -1220,16 +1220,38 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // 3. Sabhi HTML pages par automatic chatbot widget inject karein
     // Dynamically inject chatbot widget across all HTML pages
+    // Counselor Avatar SVG (Crisp offline-ready illustration)
+    const priyankaAvatarSVG = `
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="32" r="32" fill="#E8F8E2"/>
+            <path d="M16 28C16 17.5 23 11 32 11C41 11 48 17.5 48 28V43C48 45 46 47 44 47H20C18 47 16 45 16 43V28Z" fill="#1E293B"/>
+            <path d="M15 58C15 49.5 22.5 44 32 44C41.5 44 49 49.5 49 58H15Z" fill="#68BB45"/>
+            <circle cx="32" cy="30" r="10.5" fill="#FCD5B5"/>
+            <path d="M22 27C24 21 30 19 37 21C40 22 42 24.5 42.5 27C40 24.5 35 23.5 30 24.5C26 25.3 23.5 26 22 27Z" fill="#1E293B"/>
+            <circle cx="28.5" cy="30" r="1.3" fill="#1E293B"/>
+            <circle cx="35.5" cy="30" r="1.3" fill="#1E293B"/>
+            <path d="M29 34.5C30.2 36 33.8 36 35 34.5" stroke="#B45309" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M44 31V36C44 38 42 39.5 39 39.5" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="38.5" cy="39.5" r="1.8" fill="#68BB45"/>
+        </svg>
+    `;
+
+    // 3. Sabhi HTML pages par automatic chatbot widget inject karein
     const chatWidgetHTML = `
         <button id="sankalpChatLauncher" class="sankalp-chat-launcher" aria-label="Chat with Priyanka">
-            <span class="chat-status-dot"></span>
+            <span class="launcher-avatar-wrap">
+                ${priyankaAvatarSVG}
+                <span class="launcher-online-dot"></span>
+            </span>
             <span>Ask Priyanka</span>
         </button>
 
         <div id="sankalpChatBox" class="sankalp-chat-box" role="dialog" aria-label="Priyanka Admission Counselor">
             <div class="sankalp-chat-header">
                 <div class="sankalp-chat-profile">
-                    <div class="sankalp-chat-avatar">P</div>
+                    <div class="sankalp-chat-avatar" style="overflow:hidden;padding:0;background:#E8F8E2;">
+                        ${priyankaAvatarSVG}
+                    </div>
                     <div class="sankalp-chat-title">
                         <h4>Priyanka</h4>
                         <span>Admission Counselor &bull; Sankalp Computer</span>
@@ -1259,7 +1281,7 @@ document.addEventListener("DOMContentLoaded", function () {
             </form>
         </div>
     `;
-
+    
     document.body.insertAdjacentHTML("beforeend", chatWidgetHTML);
 
     // 4. DOM Elements Reference
