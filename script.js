@@ -1163,3 +1163,250 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 });
+/* ========================================================================== */
+/* PRIYANKA — SANKALP ADMISSION COUNSELOR CHATBOT (ZERO-HALLUCINATION + SHEET) */
+/* ========================================================================== */
+
+document.addEventListener("DOMContentLoaded", function () {
+    // 1. Aapka exact Google Apps Script Web App URL (Same Sheet1 mein data save hoga)
+    // Your exact Google Apps Script Web App URL (Saves data directly into Sheet1)
+    const SANKALP_SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxXaIC-eTVmAsJRgTuj1-vZrkX0e4tW0cUvli8hjQ-wsgh2nTB_jpGuyQqnzoo9CaVw1Q/exec";
+
+    // 2. Approved Institute Knowledge Base (Iske bahar Priyanka kabhi guess nahi karegi)
+    // Approved Institute Knowledge Base (Priyanka will never guess outside this data)
+    const SANKALP_APPROVED_DATA = [
+        {
+            keywords: ["course", "courses", "syllabus", "kya sikhate", "kon kon se course", "program", "diploma"],
+            answer: `<strong>Sankalp Computer Classes</strong> mein yeh 16 practical courses available hain:<br>
+            • <strong>Basic &amp; Office:</strong> Basic Computer (3 Mos), Basic Plus AI (3 Mos), Advanced Excel &amp; MIS (2 Mos), Hindi/English Typing (3 Mos)<br>
+            • <strong>Diplomas &amp; Govt:</strong> DCA (9 Mos), ADCA (12-15 Mos), CCC (3-4 Mos), NIELIT O Level (12 Mos)<br>
+            • <strong>Accounting &amp; Design:</strong> TallyPrime with E-Accounting &amp; GST (6 Mos), CorelDRAW &amp; Photoshop<br>
+            • <strong>Coding &amp; Web:</strong> Python with SQL (9 Mos), Web Designing, Frontend/Backend &amp; MERN Full Stack Development (12 Mos)<br><br>
+            Exact fees aur demo class ke liye <strong>Vikash Sir</strong> se baat karein ya neeche apna number chhodein!`
+        },
+        {
+            keywords: ["fee", "fees", "kitni fees", "charge", "cost", "price", "paisa", "installment", "emi"],
+            answer: `Har course ki fees alag hoti hai, aur exact fee details aapko counseling ke baad <strong>Vikash Sir</strong> hi batayenge.<br><br>
+            ✅ <strong>Online Seat Booking:</strong> Aap kisi bhi course mein apni seat confirm karne ke liye website se <strong>₹500/-</strong> (non-refundable registration + ID card charge) pay kar sakte hain, aur baaki course fee center par offline ya EMI mein de sakte hain.`
+        },
+        {
+            keywords: ["seat", "book", "booking", "500", "admission", "document", "documents", "required", "admission kaise"],
+            answer: `<strong>Admission &amp; ₹500 Seat Booking Process:</strong><br>
+            1. Online <strong>₹500/-</strong> seat booking charge pay karke apni batch seat confirm karein (isme Student ID Card aur processing included hai).<br>
+            2. <strong>Required Documents:</strong> Student ka Aadhaar/ID Proof, Passport-size Photo, aur Marksheet (agar marksheet nahi hai to Parents ka ID Proof bhi chalega).`
+        },
+        {
+            keywords: ["time", "timing", "timings", "kab khulta", "sunday", "saturday", "batch", "baje"],
+            answer: `<strong>Institute Timings:</strong><br>
+            • <strong>Monday to Saturday:</strong> 09:00 AM se 09:00 PM tak (1-hour flexible batches)<br>
+            • <strong>Saturday Special:</strong> Doubt Clearing, Practical/Theory Tests &amp; Typing Sessions<br>
+            • <strong>Sunday:</strong> Backup &amp; Special Classes (09:30 AM – 02:00 PM)`
+        },
+        {
+            keywords: ["address", "location", "kaha hai", "kidhar", "vikas nagar", "uttam nagar", "map"],
+            answer: `<strong>Center Address:</strong><br>
+            Shop No. 46, Tyagi Market, Veer Bazaar Road, Vikas Nagar, Uttam Nagar, New Delhi - 110059.<br>
+            📞 <strong>Helpline:</strong> +91-8700036420, +91-8851150620`
+        },
+        {
+            keywords: ["certificate", "iso", "msme", "valid", "government", "govt", "job"],
+            answer: `Ji haan! <strong>Sankalp Computer Classes</strong> ek <strong>ISO 9001:2015 Certified</strong> aur <strong>Govt. of India MSME Registered (UDYAM-DL-11-0033891)</strong> institute hai. Course complete aur exam pass karne par valid certificate milta hai.`
+        },
+        {
+            keywords: ["demo", "trial", "free class", "counseling", "vikash", "sir", "contact", "call", "number"],
+            answer: `Aap <strong>Vikash Sir</strong> se seedha <strong>+91-8700036420</strong> par call ya WhatsApp karke Free Demo Class aur Counseling book kar sakte hain—ya neeche diye form mein apna naam aur number bhej dein!`
+        }
+    ];
+
+    // 3. Sabhi HTML pages par automatic chatbot widget inject karein
+    // Dynamically inject chatbot widget across all HTML pages
+    const chatWidgetHTML = `
+        <button id="sankalpChatLauncher" class="sankalp-chat-launcher" aria-label="Chat with Priyanka">
+            <span class="chat-status-dot"></span>
+            <span>Ask Priyanka</span>
+        </button>
+
+        <div id="sankalpChatBox" class="sankalp-chat-box" role="dialog" aria-label="Priyanka Admission Counselor">
+            <div class="sankalp-chat-header">
+                <div class="sankalp-chat-profile">
+                    <div class="sankalp-chat-avatar">P</div>
+                    <div class="sankalp-chat-title">
+                        <h4>Priyanka</h4>
+                        <span>Admission Counselor &bull; Sankalp Computer</span>
+                    </div>
+                </div>
+                <button id="sankalpChatClose" class="sankalp-chat-close" title="Close Chat">&times;</button>
+            </div>
+
+            <div id="sankalpChatMessages" class="sankalp-chat-messages">
+                <div class="chat-msg bot">
+                    Namaste! 👋 Main <strong>Priyanka</strong> hoon, <strong>Sankalp Computer Classes</strong> ki Admission Counselor.<br><br>
+                    Main aapki <strong>Courses, Timings, Address, Certificate</strong> aur <strong>₹500 Seat Booking</strong> mein madad kar sakti hoon. Aap kya jaanna chahte hain?
+                </div>
+            </div>
+
+            <div class="sankalp-quick-chips">
+                <button type="button" class="sankalp-chip-btn" data-q="Courses list & duration">📚 Courses</button>
+                <button type="button" class="sankalp-chip-btn" data-q="Course fees & ₹500 seat booking">💳 Fees &amp; ₹500 Seat</button>
+                <button type="button" class="sankalp-chip-btn" data-q="Class timings & Sunday class">⏰ Timings</button>
+                <button type="button" class="sankalp-chip-btn" data-q="Center address & location">📍 Address</button>
+                <button type="button" class="sankalp-chip-btn" data-action="lead-form">📞 Talk to Vikash Sir</button>
+            </div>
+
+            <form id="sankalpChatForm" class="sankalp-chat-input-bar">
+                <input type="text" id="sankalpChatInput" placeholder="Apna sawal likhein..." autocomplete="off" required>
+                <button type="submit" class="sankalp-chat-send" title="Send">&#10148;</button>
+            </form>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML("beforeend", chatWidgetHTML);
+
+    // 4. DOM Elements Reference
+    const launcher = document.getElementById("sankalpChatLauncher");
+    const chatBox = document.getElementById("sankalpChatBox");
+    const closeBtn = document.getElementById("sankalpChatClose");
+    const messagesBox = document.getElementById("sankalpChatMessages");
+    const chatForm = document.getElementById("sankalpChatForm");
+    const chatInput = document.getElementById("sankalpChatInput");
+
+    // Chat Box Open/Close Toggle
+    launcher.addEventListener("click", () => {
+        chatBox.classList.toggle("open");
+        if (chatBox.classList.contains("open")) chatInput.focus();
+    });
+
+    closeBtn.addEventListener("click", () => {
+        chatBox.classList.remove("open");
+    });
+
+    // Chat Window mein Message Bubble Add Karein
+    function appendMessage(html, sender) {
+        const msgDiv = document.createElement("div");
+        msgDiv.className = `chat-msg ${sender}`;
+        msgDiv.innerHTML = html;
+        messagesBox.appendChild(msgDiv);
+        messagesBox.scrollTop = messagesBox.scrollHeight;
+    }
+
+    // Inline Lead Form (Exact same fields as main inquiryForm: fullName, email, phone, course, consent)
+    function showLeadCaptureForm(prefillQuestion = "") {
+        const formId = "leadForm_" + Date.now();
+        const formHTML = `
+            <div><strong>Vikash Sir se Call / Fee Details paayein:</strong></div>
+            <form id="${formId}" class="chat-lead-form">
+                <input type="text" name="fullName" placeholder="Aapka Poora Naam *" required>
+                <input type="tel" name="phone" placeholder="10-Digit Mobile Number *" pattern="[0-9]{10}" required>
+                <input type="email" name="email" placeholder="Email ID (Optional)">
+                <input type="text" name="course" placeholder="Course ya Sawal (e.g. ADCA, Tally)" value="${prefillQuestion.replace(/"/g, "&quot;")}" required>
+                <button type="submit" class="chat-lead-submit">Submit &amp; Save to Google Sheet</button>
+            </form>
+        `;
+        appendMessage(formHTML, "bot");
+
+        const leadFormEl = document.getElementById(formId);
+        leadFormEl.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const submitBtn = leadFormEl.querySelector("button");
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Saving...";
+
+            const fullName = leadFormEl.fullName.value.trim();
+            const phone = leadFormEl.phone.value.trim();
+            const email = leadFormEl.email.value.trim() || "Priyanka Chatbot Lead";
+            const course = leadFormEl.course.value.trim();
+            const consent = "Yes (Chatbot Lead)";
+
+            try {
+                // Exact same fetch structure as your main inquiryForm
+                await fetch(SANKALP_SHEET_WEBAPP_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: {
+                        "Content-Type": "text/plain;charset=utf-8"
+                    },
+                    body: JSON.stringify({
+                        fullName: fullName,
+                        email: email,
+                        phone: phone,
+                        course: course,
+                        consent: consent
+                    })
+                });
+
+                const waText = encodeURIComponent(`Namaste Vikash Sir! Main ${fullName} (${phone}). Mujhe "${course}" ke baare mein jaankari chahiye (via Website Chat).`);
+                appendMessage(
+                    `✅ Dhanyavaad <strong>${fullName}</strong>! Aapki details hamare record mein save ho gayi hain. <strong>Vikash Sir</strong> jald hi aapse sampark karenge.<br>
+                    <a href="https://wa.me/918700036420?text=${waText}" target="_blank" rel="noopener noreferrer" class="bot-action-link bot-action-vikash">📲 Instant WhatsApp Vikash Sir</a>`,
+                    "bot"
+                );
+            } catch (err) {
+                console.error("Chatbot lead error:", err);
+                appendMessage(
+                    `⚠️ Network issue ki wajah se form save nahi ho paya. Kripya seedha <strong>Vikash Sir</strong> ko call/WhatsApp karein: <strong>+91-8700036420</strong>`,
+                    "bot"
+                );
+            }
+        });
+    }
+
+    // Core Answer Engine (Approved Facts Only + Out-of-Box Google Search Transfer)
+    function handleUserQuery(rawText) {
+        const query = rawText.trim();
+        if (!query) return;
+
+        appendMessage(query, "user");
+        const lower = query.toLowerCase();
+
+        // Check if query matches any approved institute topic
+        const matched = SANKALP_APPROVED_DATA.find(item =>
+            item.keywords.some(kw => lower.includes(kw))
+        );
+
+        setTimeout(() => {
+            if (matched) {
+                appendMessage(
+                    `${matched.answer}<br>
+                    <button type="button" class="bot-action-link bot-action-vikash" onclick="document.dispatchEvent(new CustomEvent('sankalpOpenLead', { detail: '${query.replace(/'/g, "")}' }))">📞 Vikash Sir se Baat Karein</button>`,
+                    "bot"
+                );
+            } else {
+                // Out-of-box question: Never guess! Transfer to Google Search + Contact Vikash Sir
+                const googleSearchUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+                appendMessage(
+                    `Maaf kijiye, yeh sawal hamare institute syllabus/records se bahar hai, isliye main iska galat jawab nahi dungi. 🙏<br><br>
+                    🔍 <strong>Iska jawab aap Google Search ya Internet Search se khud dekh sakte hain.</strong><br>
+                    🎓 <strong>Agar aapko hamare computer courses ya admission ke baare mein jaankari chahiye, to Vikash Sir se zaroor baat/contact karein!</strong><br>
+                    <a href="${googleSearchUrl}" target="_blank" rel="noopener noreferrer" class="bot-action-link bot-action-google">🌐 Google Search par Dekhein</a>
+                    <button type="button" class="bot-action-link bot-action-vikash" onclick="document.dispatchEvent(new CustomEvent('sankalpOpenLead', { detail: '' }))">📞 Vikash Sir se Contact Karein</button>`,
+                    "bot"
+                );
+            }
+        }, 350);
+    }
+
+    // Listen for custom lead button click inside bot bubbles
+    document.addEventListener("sankalpOpenLead", (e) => {
+        showLeadCaptureForm(e.detail || "");
+    });
+
+    // Quick Action Chips Click Handler
+    document.querySelectorAll(".sankalp-chip-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            if (btn.dataset.action === "lead-form") {
+                appendMessage("Mujhe Vikash Sir se baat karni hai", "user");
+                setTimeout(() => showLeadCaptureForm(""), 250);
+            } else {
+                handleUserQuery(btn.dataset.q);
+            }
+        });
+    });
+
+    // Bottom Chat Input Form Submit
+    chatForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const text = chatInput.value;
+        chatInput.value = "";
+        handleUserQuery(text);
+    });
+});
