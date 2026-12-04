@@ -1343,6 +1343,12 @@
                 <p>&copy; 2026 Sankalp Computer Classes (Shop No. 46, Tyagi Market, Veer Bazaar Road, Vikas Nagar, New
                     Delhi 110059). All Rights Reserved.</p>
                 <p class="footer-dev-credit">Designed by sankalp computer classes</p>
+                <!-- Legal Policy Links for PhonePe Payment Gateway Compliance -->
+<p class="footer-policy-links">
+    <a href="privacy-policy.html" style="color: #68BB45; text-decoration: none;">Privacy Policy</a> &bull;
+    <a href="terms.html" style="color: #68BB45; text-decoration: none;">Terms &amp; Conditions</a> &bull;
+    <a href="refund-policy.html" style="color: #68BB45; text-decoration: none;">Fee &amp; Refund Policy</a>
+</p>
             </div>
 
         </div>
@@ -1372,7 +1378,82 @@
     <span class="corner-btn-label">WhatsApp Us</span>
 </a>
 
+    <!-- ========================================================================== -->
+<!-- AUTO-POPUP CENTER ENQUIRY MODAL (4.5 SECONDS AFTER PAGE LOAD)              -->
+<!-- ========================================================================== -->
+<div class="enquiry-popup-overlay" id="enquiryPopupOverlay" aria-hidden="true">
+    <div class="enquiry-popup-modal" role="dialog" aria-modal="true" aria-labelledby="popupEnquiryTitle">
+        
+        <!-- Close Button (Top Right) / Popup band karne ka button -->
+        <button type="button" class="enquiry-popup-close" id="closeEnquiryPopup" aria-label="Close Enquiry Form">
+            &times;
+        </button>
 
+        <!-- Popup Header / Title aur Demo Class Info -->
+        <div class="enquiry-popup-header">
+            <span class="popup-badge">🎓 FREE 2-DAY PRACTICAL DEMO</span>
+            <h2 id="popupEnquiryTitle" class="popup-title">Advance Your Career - It's Free</h2>
+            <p class="popup-subtitle">
+                Apni details bharein — Sankalp Computer Classes ki team aapko course aur batch timing ke liye jald connect karegi.
+            </p>
+        </div>
+
+        <!-- Popup Inquiry Form (Connected to your Google Sheet & Email Script) -->
+        <form id="popupInquiryForm" class="advanced-inquiry-form popup-form-compact">
+            <div class="form-row-2">
+                <!-- Full Name / Poora Naam -->
+                <div class="form-group">
+                    <label for="popupFullName">Full name <span class="required">*</span></label>
+                    <input type="text" id="popupFullName" placeholder="Enter your full name" required>
+                </div>
+
+                <!-- Email Address / Email ID -->
+                <div class="form-group">
+                    <label for="popupEmailAddress">Email address <span class="required">*</span></label>
+                    <input type="email" id="popupEmailAddress" placeholder="Enter your email" required>
+                </div>
+            </div>
+
+            <div class="form-row-2">
+                <!-- Mobile Number / 10-Digit Mobile Number -->
+                <div class="form-group">
+                    <label for="popupPhoneNumber">Mobile number <span class="required">*</span></label>
+                    <div class="phone-input-wrapper">
+                        <div class="country-code-box">
+                            <span>🇮🇳 +91</span>
+                        </div>
+                        <input type="tel" id="popupPhoneNumber" placeholder="10-digit mobile number" maxlength="10" required>
+                    </div>
+                </div>
+
+                <!-- Course Selection / 16 Courses Dropdown (script.js se auto-fill hoga) -->
+                <div class="form-group">
+                    <label for="popupSelectCourse">Course <span class="required">*</span></label>
+                    <select id="popupSelectCourse" required>
+                        <option value="" disabled selected>Select course*</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Consent Checkbox / Authorization Sahmati -->
+            <div class="form-consent-group">
+                <input type="checkbox" id="popupConsentCheck" checked required>
+                <label for="popupConsentCheck">
+                    I authorize Sankalp Computer Classes and its associates to contact me via email, SMS, WhatsApp, and voice call. <span class="required">*</span>
+                </label>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="popup-btn-row">
+                <button type="submit" class="apply-now-btn popup-submit-btn">Apply Now</button>
+            </div>
+        </form>
+
+    </div>
+</div>
+<!-- ========================================================================== -->
+<!-- AUTO-POPUP CENTER ENQUIRY MODAL ENDS                                       -->
+<!-- ========================================================================== -->
 
     <script src="script.js"></script>
 </body>

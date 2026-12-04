@@ -1014,3 +1014,152 @@ document.addEventListener("DOMContentLoaded", () => {
 // ======================================================================================
 
 
+
+// ==========================================================================
+// 6. AUTO-POPUP CENTER ENQUIRY FORM (4.5 SECONDS AFTER INDEX PAGE LOAD)
+// ==========================================================================
+document.addEventListener("DOMContentLoaded", () => {
+    const popupOverlay = document.getElementById("enquiryPopupOverlay");
+    const closePopupBtn = document.getElementById("closeEnquiryPopup");
+    const popupForm = document.getElementById("popupInquiryForm");
+    const popupCourseSelect = document.getElementById("popupSelectCourse");
+
+    // Agar page par popup modal maujood nahi hai (jaise about.html/courses.html), to ruk jayein
+    if (!popupOverlay || !popupForm) return;
+
+    // 1. Saare 16 courses ko popup ke dropdown mein populate karna
+    if (popupCourseSelect && typeof SANKALP_ALL_COURSES !== "undefined" && Array.isArray(SANKALP_ALL_COURSES)) {
+        popupCourseSelect.innerHTML = '<option value="" disabled selected>Select course*</option>';
+        SANKALP_ALL_COURSES.forEach((course) => {
+            const option = document.createElement("option");
+            option.value = course.title;
+            option.textContent = `${course.title} (${course.durationMonths})`;
+            popupCourseSelect.appendChild(option);
+        });
+    }
+
+    // Helper function: Popup ko screen ke center mein dikhana
+    function openEnquiryPopup() {
+        popupOverlay.classList.add("active");
+        popupOverlay.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden"; // Background scroll temporarily lock karein
+    }
+
+    // Helper function: Popup ko band karna
+    function closeEnquiryPopup() {
+        popupOverlay.classList.remove("active");
+        popupOverlay.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = ""; // Background scroll wapas chalu karein
+        sessionStorage.setItem("sankalpPopupDismissed", "true");
+    }
+
+    // 2. Index page load hone ke 4.5 second (4500ms) baad center popup dikhana
+    const isDirectContactHash = window.location.hash === "#contact";
+    const alreadyDismissed = sessionStorage.getItem("sankalpPopupDismissed") === "true";
+
+    if (!isDirectContactHash && !alreadyDismissed) {
+        setTimeout(() => {
+            openEnquiryPopup();
+        }, 4500); // 4.5 seconds (4 se 5 second ke beech)
+    }
+
+    // Close button (X) par click karne se band ho
+    if (closePopupBtn) {
+        closePopupBtn.addEventListener("click", closeEnquiryPopup);
+    }
+
+    // Modal ke bahar dark overlay par click karne se band ho
+    popupOverlay.addEventListener("click", (e) => {
+        if (e.target === popupOverlay) {
+            closeEnquiryPopup();
+        }
+    });
+
+    // Keyboard ki 'Escape' key dabane se band ho
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && popupOverlay.classList.contains("active")) {
+            closeEnquiryPopup();
+        }
+    });
+
+    // 3. Popup Form Submission -> Same Google Sheet & Dual Email Script
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxXaIC-eTVmAsJRgTuj1-vZrkX0e4tW0cUvli8hjQ-wsgh2nTB_jpGuyQqnzoo9CaVw1Q/exec";
+
+    popupForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const fullName = document.getElementById("popupFullName").value.trim();
+        const email = document.getElementById("popupEmailAddress").value.trim();
+        const phone = document.getElementById("popupPhoneNumber").value.trim();
+        const course = popupCourseSelect.value;
+        const consent = document.getElementById("popupConsentCheck").checked;
+        const submitBtn = popupForm.querySelector(".popup-submit-btn");
+
+        // Validation: Sabhi mandatory fields check karein
+        if (!fullName || !email || !phone || !course) {
+            alert("Please fill in all mandatory fields! / कृपया सभी अनिवार्य विवरण भरें।");
+            return;
+        }
+
+        if (!consent) {
+            alert("Please authorize the consent checkbox to proceed! / कृपया आगे बढ़ने के लिए सहमति बॉक्स पर चेक करें।");
+            return;
+        }
+
+        // Validation: 10-digit Indian mobile number
+        const phoneRegex = /^[6-9]\d{9}$/;
+        if (!phoneRegex.test(phone)) {
+            alert("Please enter a valid 10-digit mobile number! / कृपया मान्य 10-अंकों का मोबाइल नंबर दर्ज करें।");
+            document.getElementById("popupPhoneNumber").focus();
+            return;
+        }
+
+        // Validation: Email format
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            alert("Please enter a valid email address! / कृपया मान्य ईमेल आईडी दर्ज करें।");
+            document.getElementById("popupEmailAddress").focus();
+            return;
+        }
+
+        // Anti-Spam Check
+        const spamCheckRegex = /(http:\/\/|https:\/\/|www\.|viagra|casino|crypto)/i;
+        if (spamCheckRegex.test(fullName)) {
+            alert("Spam links or promotional text are strictly not allowed!");
+            return;
+        }
+
+        const originalBtnText = submitBtn.innerText;
+        submitBtn.disabled = true;
+        submitBtn.innerText = "Submitting...";
+
+        try {
+            await fetch(GOOGLE_SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: {
+                    "Content-Type": "text/plain;charset=utf-8"
+                },
+                body: JSON.stringify({
+                    fullName: fullName,
+                    email: email,
+                    phone: phone,
+                    course: course,
+                    consent: consent
+                })
+            });
+
+            alert(
+                "Thank you! Your inquiry has been submitted successfully. A confirmation email has been sent to your inbox.\n\nधन्यवाद! आपकी पूछताछ दर्ज हो गई है और आपको ईमेल भेज दिया गया है।"
+            );
+            popupForm.reset();
+            closeEnquiryPopup();
+        } catch (error) {
+            console.error("Popup form submission error:", error);
+            alert("Network error! Please try again or call Helpline: +91-8700036420");
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerText = originalBtnText;
+        }
+    });
+});

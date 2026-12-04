@@ -4056,3 +4056,183 @@ body.page-is-exiting .footer-section {
   display: none !important;
   visibility: hidden !important;
 }
+
+
+/* ========================================================================== */
+/* AUTO-POPUP CENTER ENQUIRY MODAL STYLING (LIGHT & DARK MODE SUPPORT)        */
+/* ========================================================================== */
+
+/* Full-screen dark blurred backdrop / Peeche ka dark transparent background */
+.enquiry-popup-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(15, 23, 20, 0.72);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1000000; /* Sticky header aur floating buttons se bhi upar */
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+/* Active state jab popup screen par dikhega */
+.enquiry-popup-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Center Modal Box / Beech mein aane wala form card */
+.enquiry-popup-modal {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background-color: #ffffff;
+  border: 2px solid #68bb45;
+  border-radius: 22px;
+  padding: 30px 32px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+  transform: scale(0.88) translateY(20px);
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Dark mode styling for center modal */
+.dark-mode .enquiry-popup-modal {
+  background-color: #18201c;
+  border-color: #68bb45;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+}
+
+/* Jab overlay active ho tab modal smoothly center mein zoom-in hoga */
+.enquiry-popup-overlay.active .enquiry-popup-modal {
+  transform: scale(1) translateY(0);
+}
+
+/* Close (X) Button / Popup band karne ka button */
+.enquiry-popup-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(104, 187, 69, 0.4);
+  background: rgba(104, 187, 69, 0.12);
+  color: #1a3c27;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.25s ease;
+}
+
+.dark-mode .enquiry-popup-close {
+  color: #ffffff;
+  background: rgba(104, 187, 69, 0.2);
+}
+
+.enquiry-popup-close:hover {
+  background: #e53e3e;
+  border-color: #e53e3e;
+  color: #ffffff;
+  transform: rotate(90deg);
+}
+
+/* Popup Header Styling */
+.enquiry-popup-header {
+  margin-bottom: 18px;
+  padding-right: 28px;
+}
+
+.popup-badge {
+  display: inline-block;
+  background-color: rgba(104, 187, 69, 0.16);
+  color: #2f855a;
+  font-family: "Poppins", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 8px;
+}
+
+.dark-mode .popup-badge {
+  color: #8ee06c;
+  background-color: rgba(104, 187, 69, 0.22);
+}
+
+.popup-title {
+  font-family: "Poppins", sans-serif;
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: #1a3c27;
+  margin-bottom: 5px;
+  line-height: 1.25;
+}
+
+.dark-mode .popup-title {
+  color: #ffffff;
+}
+
+.popup-subtitle {
+  font-size: 0.85rem;
+  color: #4a5568;
+  line-height: 1.5;
+}
+
+.dark-mode .popup-subtitle {
+  color: #cbd5e0;
+}
+
+/* Inputs background fix inside popup for Light & Dark modes */
+.enquiry-popup-modal .form-group input,
+.enquiry-popup-modal .form-group select,
+.enquiry-popup-modal .phone-input-wrapper {
+  background-color: #f8fbf9;
+}
+
+.dark-mode .enquiry-popup-modal .form-group input,
+.dark-mode .enquiry-popup-modal .form-group select,
+.dark-mode .enquiry-popup-modal .phone-input-wrapper {
+  background-color: #222b26;
+  color: #ffffff;
+}
+
+.popup-form-compact {
+  gap: 14px;
+}
+
+.popup-btn-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.popup-submit-btn {
+  width: 100%;
+  max-width: 240px;
+}
+
+/* Mobile Responsive Adjustments / Choti screen ke liye adjustment */
+@media (max-width: 600px) {
+  .enquiry-popup-modal {
+    padding: 22px 18px;
+    border-radius: 18px;
+  }
+  .popup-title {
+    font-size: 1.28rem;
+  }
+  .popup-submit-btn {
+    max-width: 100%;
+  }
+}
